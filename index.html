@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Физик 9-р анги: I-II улирлын түвшин тогтоох шалгалт</title>
+    
+    <!-- Tailwind CSS (Загваржуулалт) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MathJax (Физикийн томьёо харуулах) -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .option-label { transition: all 0.2s ease-in-out; }
+        .option-hover:hover { background-color: #f3f4f6; }
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .disabled-option { opacity: 0.5; cursor: not-allowed; }
+        
+        /* Тайлбар хэсэг зөөлөн гарч ирэх анимейшн */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeInDown 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+
+    <div id="app" class="max-w-4xl mx-auto pb-12">
+        
+        <!-- ЭХЛЭХ ХУУДАС -->
+        <div id="start-page" class="flex flex-col items-center justify-center min-h-screen p-4 text-center">
+            <div class="bg-white p-8 md:p-12 rounded-2xl shadow-lg max-w-2xl w-full border-t-4 border-blue-500">
+                <div class="mb-6 inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full text-blue-500 text-3xl">
+                    ⚛️
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900">ФИЗИК 9-Р АНГИ</h1>
+                <h2 class="text-xl md:text-2xl font-medium mb-6 text-gray-600">I-II улирлын түвшин тогтоох шалгалт</h2>
+                
+                <div class="grid grid-cols-2 gap-4 mb-8 text-left bg-gray-50 p-6 rounded-lg">
+                    <div class="flex flex-col">
+                        <span class="text-sm text-gray-500 uppercase font-semibold">Хугацаа</span>
+                        <span class="text-lg font-bold text-gray-800">⏱️ 60 минут</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-sm text-gray-500 uppercase font-semibold">Нийт асуулт</span>
+                        <span class="text-lg font-bold text-gray-800">📝 30 сонгох</span>
+                    </div>
+                    <div class="flex flex-col col-span-2 mt-2">
+                        <div class="bg-blue-50 border-l-4 border-blue-400 p-3 text-sm text-blue-800 rounded">
+                            💡 <strong>Шинэ боломж:</strong> Асуултанд хариулах үед зөв, буруу нь шууд мэдэгдэж, физикийн <strong>тайлбар</strong> тэр дор нь гарч ирнэ. (Нэг сонгосон бол дахин өөрчлөх боломжгүйг анхаарна уу!)
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-md transition transform hover:-translate-y-1 text-lg">
+                    ШАЛГАЛТЫГ ЭХЛҮҮЛЭХ
+                </button>
+            </div>
+        </div>
+
+        <!-- ШАЛГАЛТЫН ХУУДАС -->
+        <div id="quiz-page" class="hidden">
+            <!-- Навигаци / Цаг хэмжигч -->
+            <div class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b shadow-sm px-4 py-3 mb-6 flex justify-between items-center">
+                <div class="font-bold text-gray-700 hidden md:block">Физик 9-р анги</div>
+                <div class="flex items-center gap-4">
+                    <div class="bg-gray-200 h-2 w-32 md:w-48 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="bg-blue-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <span id="progress-text" class="text-sm font-semibold text-gray-600">0/30</span>
+                </div>
+                <div id="timer-container" class="bg-red-100 text-red-700 font-mono font-bold px-4 py-2 rounded-lg text-lg flex items-center gap-2 shadow-sm">
+                    ⏱️ <span id="timer">60:00</span>
+                </div>
+            </div>
+
+            <!-- ҮР ДҮНГИЙН ХУРААНГУЙ (Эхлээд нуугдмал байна, дуусахад энд гарч ирнэ) -->
+            <div id="result-summary" class="hidden px-4 mb-8">
+                <div class="bg-white p-8 rounded-2xl shadow-lg text-center border-t-4 border-green-500">
+                    <h2 class="text-3xl font-bold mb-2 text-gray-800">Шалгалтын дүн</h2>
+                    <p class="text-gray-500 mb-6">Таны шалгалтын хураангуй мэдээлэл</p>
+                    
+                    <div class="flex justify-center items-center gap-8 mb-6">
+                        <div class="relative w-32 h-32 md:w-40 md:h-40">
+                            <svg class="w-full h-full" viewBox="0 0 36 36">
+                                <path class="text-gray-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="100, 100" />
+                                <path id="score-circle" class="text-green-500 transition-all duration-1000" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="0, 100" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="score-text" class="text-3xl md:text-4xl font-bold text-gray-800">0</span>
+                                <span class="text-xs md:text-sm text-gray-500">/ 30 оноо</span>
+                            </div>
+                        </div>
+                        
+                        <div class="text-left">
+                            <div class="text-xl font-bold text-gray-800 mb-2">Үнэлгээ: <span id="grade-text" class="text-blue-600">A</span></div>
+                            <div class="text-gray-600">✅ Зөв: <span id="correct-count" class="font-bold text-green-600">0</span></div>
+                            <div class="text-gray-600">❌ Буруу: <span id="wrong-count" class="font-bold text-red-600">0</span></div>
+                            <div class="text-gray-600">📊 Хувь: <span id="percentage-text" class="font-bold">0%</span></div>
+                        </div>
+                    </div>
+                    <button onclick="location.reload()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-lg shadow transition">
+                        🔄 ДАХИН ӨГӨХ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Асуултуудын жагсаалт -->
+            <div id="questions-container" class="px-4 space-y-6">
+                <!-- JS-ээр нөхөгдөнө -->
+            </div>
+
+            <div class="px-4 mt-8 mb-16" id="submit-btn-container">
+                <button onclick="confirmSubmit()" class="w-full md:w-auto md:min-w-[300px] mx-auto block bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-xl shadow-md transition text-lg">
+                    ШАЛГАЛТЫГ ДУУСГАЖ ДҮГНҮҮЛЭХ
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Модал: Илгээх баталгаажуулалт -->
+    <div id="submit-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-[100] px-4">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-center">
+            <h3 class="text-xl font-bold mb-4 text-gray-900">Шалгалтыг дуусгах уу?</h3>
+            <p id="unanswered-warning" class="text-red-500 text-sm mb-6 hidden">Та <span id="unanswered-count" class="font-bold"></span> асуултад хариулаагүй байна!</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeModal()" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium rounded-lg transition">Буцах</button>
+                <button onclick="submitQuiz()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition">Тийм, дуусгах</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ЛОГИК -->
+    <script>
+        // Асуултын сан (Тайлбарууд нэмэгдсэн)
+        const questions = [
+            { id: 1, section: "НЭГДҮГЭЭР ХЭСЭГ: Мэдлэг, ойлголт", q: "Бодисын бөөмөн загварын хувьд аль үзэл санаа нь БУРУУ вэ?", opts: { A: "Бүх бодис жижиг хэсгүүдээс тогтоно.", B: "Жижиг хэсгүүд байнга эмх замбараагүй хөдөлнө.", C: "Жижиг хэсгүүдийн хооронд зай байхгүй, нягт нийлсэн байдаг.", D: "Жижиг хэсгүүд өөр хоорондоо таталцах ба түлхэлцэх хүчээр үйлчилнэ." }, ans: "C", 
+              explanation: "Бүх бодисын бөөмсийн (молекул, атом) хооронд үргэлж тодорхой хэмжээний хоосон зай оршдог. Энэ зай нь хийд хамгийн их, хатуу бодист хамгийн бага байдаг ч хэзээ ч бүрэн наалдаж зайгүй болдоггүй." },
+            { id: 2, section: "", q: "Биеийг бүрдүүлж буй жижиг хэсгүүдийн дулааны хөдөлгөөний кинетик энерги болон тэдгээрийн харилцан үйлчлэлийн потенциал энергийн нийлбэрийг юу гэж нэрлэдэг вэ?", opts: { A: "Механик энерги", B: "Дотоод энерги", C: "Дулааны хэмжээ", D: "Температур" }, ans: "B",
+              explanation: "Дотоод энерги гэдэг нь тухайн биеийг бүрдүүлэгч маш олон тооны микро бөөмсийн эмх замбараагүй хөдөлгөөний кинетик энерги болон бөөмс хоорондын таталцах, түлхэлцэх хүчний потенциал энергийн нийлбэр юм." },
+            { id: 3, section: "", q: "Хувийн дулаан багтаамжийн хэмжих нэгжийг сонгоно уу.", opts: { A: "Ж/кг", B: "Ж/(кг·°C)", C: "Ж/°C", D: "Вт/м" }, ans: "B",
+              explanation: "Хувийн дулаан багтаамж ($c$) нь 1 кг массыгтай бодисыг 1°C-аар халаахад шаардагдах дулааны хэмжээг заадаг. Томьёо нь $c = Q / (m \\cdot \\Delta t)$ тул нэгж нь Ж/(кг·°C) байна." },
+            { id: 4, section: "", q: "Хатуу бие хайлах үед температур хэрхэн өөрчлөгдөх вэ?", opts: { A: "Тасралтгүй өснө.", B: "Тасралтгүй буурна.", C: "Бүрэн хайлж дуустал температур тогтмол байна.", D: "Эхлээд өсөж, дараа нь тогтмол болно." }, ans: "C",
+              explanation: "Хайлах үзэгдлийн үед гаднаас өгч буй дулааны энерги нь биеийн температурыг өсгөхөд бус, харин хатуу биеийн бөөмс хоорондын холбоосыг тасалж, шингэн төлөвт шилжүүлэхэд (потенциал энерги өсгөхөд) зарцуулагддаг тул бүрэн хайлж дуустал температур тогтмол байдаг." },
+            { id: 5, section: "", q: "Үнэмлэхүй тэг градус (0 К) нь Цельсийн хуваариар хэдэн градустай тэнцүү вэ?", opts: { A: "0 °C", B: "-100 °C", C: "-273 °C", D: "273 °C" }, ans: "C",
+              explanation: "Кельвин (K) болон Цельсийн (°C) хуваарийн холбоо нь $T(K) = t(°C) + 273$ байдаг. Иймд 0 K нь $-273 °C$-тэй тэнцэнэ. Энэ үед бөөмсийн дулааны хөдөлгөөн бүрэн зогсдог." },
+            { id: 6, section: "", q: "Даралтыг тооцоолох үндсэн томьёо аль нь вэ?", opts: { A: "P = F × S", B: "P = F / S", C: "P = m × g", D: "P = V / S" }, ans: "B",
+              explanation: "Даралт ($P$) нь нэгж гадаргуугийн талбайд ($S$) перпендикуляр чиглэлд үйлчлэх хүч ($F$)-тэй тэнцүү хэмжигдэхүүн юм. Томьёо: $P = F / S$." },
+            { id: 7, section: "", q: "Толинд туссан гэрлийн тусгалын өнцөг нь 30° бол ойлтын өнцөг хэдэн градус байх вэ?", opts: { A: "15°", B: "30°", C: "60°", D: "90°" }, ans: "B",
+              explanation: "Гэрлийн ойлтын хууль ёсоор тусгалын өнцөг ($\\alpha$) нь үргэлж ойлтын өнцөг ($\\beta$)-тэйгээ тэнцүү байдаг. $\\alpha = \\beta = 30°$." },
+            { id: 8, section: "", q: "Цэвэр ус хэвийн атмосферын даралттай үед хэдэн градуст буцалдаг вэ?", opts: { A: "0 °C", B: "50 °C", C: "100 °C", D: "273 °C" }, ans: "C",
+              explanation: "Далайн түвшинд буюу хэвийн атмосферын даралттай (1 атм буюу ~100 кПа) үед цэвэр ус яг $100°C$ температурт буцалдаг." },
+            { id: 9, section: "", q: "Нимгэн линзийн оптик хүчийг ямар нэгжээр хэмждэг вэ?", opts: { A: "Метр (м)", B: "Фокус (F)", C: "Диоптр (дптр)", D: "Радиан (рад)" }, ans: "C",
+              explanation: "Линзийн оптик хүч ($D$) нь фокусын зайн ($F$) урвуу хэмжигдэхүүн ($D = 1/F$) бөгөөд хэмжих нэгж нь Диоптр (дптр) юм." },
+            { id: 10, section: "", q: "Гэрэл нэг орчноос өөр нягттай хоёр дахь орчин руу нэвтрэхдээ тарах чиглэлээ өөрчлөх үзэгдлийг юу гэдэг вэ?", opts: { A: "Гэрлийн ойлт", B: "Гэрлийн хугарал", C: "Гэрлийн сарнил", D: "Гэрлийн шингээлт" }, ans: "B",
+              explanation: "Гэрэл өөр нягттай орчинд (жишээ нь агаараас ус руу) шилжих үед тарах хурд нь өөрчлөгддөгөөс шалтгаалж тарах чиглэлээ өөрчилдөг. Үүнийг гэрлийн хугарал гэнэ." },
+            { id: 11, section: "ХОЁРДУГААР ХЭСЭГ: Хэрэглээ", q: "2 кг массыгтай усыг 20°C -аас 70°C хүртэл халаахад ямар хэмжээний дулаан шаардагдах вэ? (Усны хувийн дулаан багтаамж $c = 4200 Ж/кг\\cdot^\\circ C$)", opts: { A: "420 кЖ", B: "168 кЖ", C: "588 кЖ", D: "210 кЖ" }, ans: "A",
+              explanation: "$Q = cm(t_2 - t_1)$ томьёогоор бодно. $Q = 4200 \\cdot 2 \\cdot (70 - 20) = 4200 \\cdot 2 \\cdot 50 = 420,000 Ж = 420 кЖ$." },
+            { id: 12, section: "", q: "Хэрэв хийн эзлэхүүнийг тогтмол температурт 2 дахин багасгавал, түүний даралт хэрхэн өөрчлөгдөх вэ?", opts: { A: "2 дахин багасна.", B: "2 дахин ихэснэ.", C: "4 дахин багасна.", D: "Өөрчлөгдөхгүй." }, ans: "B",
+              explanation: "Бойль-Мариоттын хуулиар ($PV = const$) температур тогтмол үед хийн эзлэхүүн болон даралт урвуу хамааралтай. Эзлэхүүнийг 2 дахин багасгавал бөөмс савны ханыг мөргөх давтамж ихсэж даралт 2 дахин ихэснэ." },
+            { id: 13, section: "", q: "50 см.кв ($0.005 м^2$) талбайтай гадаргууд 200 Н хүчээр перпендикуляр үйлчилбэл ямар даралт учруулах вэ?", opts: { A: "40 Па", B: "400 Па", C: "4000 Па", D: "40000 Па" }, ans: "D",
+              explanation: "$P = F / S$ томьёог ашиглана. $P = 200 Н / 0.005 м^2 = 40,000 Па$." },
+            { id: 14, section: "", q: "Мөсний хайлахын хувийн дулаан $\\lambda = 3.4 \\times 10^5 Ж/кг$. 0°C температуртай 3 кг мөсийг бүрэн хайлуулахад ямар хэмжээний дулаан хэрэгтэй вэ?", opts: { A: "$1.02 \\times 10^6 Ж$", B: "$3.4 \\times 10^5 Ж$", C: "$1.13 \\times 10^5 Ж$", D: "$1.02 \\times 10^5 Ж$" }, ans: "A",
+              explanation: "Хайлуулахад шаардагдах дулаан $Q = \\lambda m$. $Q = 3.4 \\times 10^5 Ж/кг \\cdot 3 кг = 10.2 \\times 10^5 Ж = 1.02 \\times 10^6 Ж$." },
+            { id: 15, section: "", q: "Цуглуулдаг (гүдгэр) линзийн фокусын зай нь 20 см бол энэ линзийн оптик хүчийг ол.", opts: { A: "2 дптр", B: "5 дптр", C: "0.05 дптр", D: "20 дптр" }, ans: "B",
+              explanation: "Оптик хүч $D = 1/F$. Энд $F$-ийг метрээр авах ёстой тул $20 см = 0.2 м$ болно. $D = 1 / 0.2 = 5 дптр$." },
+            { id: 16, section: "", q: "Хоёр өөр температуртай биеийг шүргэлцүүлэхэд юу тохиолдох вэ?", opts: { A: "Хүйтэн биеэс халуун бие рүү дулаан шилжинэ.", B: "Халуун биеэс хүйтэн бие рүү дулаан шилжинэ.", C: "Хоёр биеийн масс тэнцүү болтол энерги шилжинэ.", D: "Энерги огт шилжихгүй." }, ans: "B",
+              explanation: "Термодинамикийн хоёрдугаар хууль ёсоор дулаан нь үргэлж өндөр температуртай биеэс бага температуртай бие рүү аяндаа шилждэг (температур тэнцэх хүртэл)." },
+            { id: 17, section: "", q: "Багажны хэмжих хязгаар гэж юуг хэлэх вэ?", opts: { A: "Багажаар хэмжиж болох хамгийн бага утга", B: "Багажийн хуваарийн нэг зураасны утга", C: "Багажаар хэмжиж болох хамгийн их утга", D: "Багажийн хэмжилтийн үнэмлэхүй алдаа" }, ans: "C",
+              explanation: "Хэмжих хязгаар (дээд хязгаар) гэдэг нь тухайн багажаар хэмжиж болох хамгийн их утгыг хэлнэ. Харин нэг зураасны утгыг хуваарийн үнэ гэнэ." },
+            { id: 18, section: "", q: "100°C температуртай 1 кг ус ба 100°C температуртай 1 кг уурын аль нь түлэгдэх эрсдэл илүү өндөртэй вэ? Үндэслэлийг сонго.", opts: { A: "Ус, учир нь ус илүү нягттай.", B: "Уур, учир нь уур конденсацлагдахдаа нэмэлт их дулаан ялгаруулна.", C: "Хоёулаа адилхан, учир нь температур нь ижил.", D: "Ус, учир нь ус илүү хурдан хөрнө." }, ans: "B",
+              explanation: "100°C уур нь арьсанд хүрэх үедээ шингэрч (конденсацлагдаж) 100°C ус болох ба энэ үедээ маш их хэмжээний нуугдмал дулаан нэмж ялгаруулдаг тул хамаагүй илүү түлдэг." },
+            { id: 19, section: "", q: "Хавтгай толины өмнө 2 метр зайд зогсож байгаа хүн толин дахь өөрийн дүрсээсээ ямар зайд байх вэ?", opts: { A: "1 м", B: "2 м", C: "4 м", D: "0 м" }, ans: "C",
+              explanation: "Хавтгай толинд дүрс нь толины ард яг бие толиноос ямар зайд байна тэр зайд үүсдэг. Биеэс толь хүртэл 2м, толиноос дүрс хүртэл 2м. Нийт хүнээс дүрс хүртэл $2 + 2 = 4$ м байна." },
+            { id: 20, section: "", q: "Өвлийн улиралд давхар шилтэй цонх (вакум цонх) нь дан шилтэй цонхноос илүү дулаан хадгалдаг шалтгаан нь юу вэ?", opts: { A: "Шилнүүдийн хоорондох агаар (эсвэл вакум) нь дулааныг муу дамжуулдаг.", B: "Давхар шил нь нарны гэрлийг илүү сайн шингээдэг.", C: "Давхар шил нь дулааны цацрагийг үүсгэдэг.", D: "Шил зузаан байх тусам өрөөний дулаан багтаамж ихэсдэг." }, ans: "A",
+              explanation: "Шилнүүдийн хоорондох агаар (эсвэл вакум) нь дулаан дамжуулалт маш муутай тул өрөөний дулааныг гадагш алдахаас сэргийлдэг тусгаарлагчийн үүрэг гүйцэтгэдэг." },
+            { id: 21, section: "ГУРАВДУГААР ХЭСЭГ: Задлан шинжлэх, асуудал шийдвэрлэх", q: "Халаагуурын ашигт үйлийн коэффициент (АҮК) 80%. Халаагуур 1000 кЖ энерги зарцуулсан бол хэдий хэмжээний ашигтай дулаан ялгаруулсан бэ?", opts: { A: "1000 кЖ", B: "800 кЖ", C: "200 кЖ", D: "1250 кЖ" }, ans: "B",
+              explanation: "АҮК = (Ашигтай ажил / Зарцуулсан энерги) * 100%. Иймд $Q_{ашигтай} = 1000 кЖ \\cdot 0.80 = 800 кЖ$ байна." },
+            { id: 22, section: "", q: "80°C температуртай 2 кг усан дээр 20°C температуртай 4 кг ус нэмж холив. Холимогийн тогтсон температурыг ол. (Дулаан алдагдлыг тооцохгүй)", opts: { A: "30°C", B: "40°C", C: "50°C", D: "60°C" }, ans: "B",
+              explanation: "Дулааны тэнцвэрийн тэгшитгэл: $Q_{өгсөн} = Q_{авсан}$. Халуун усны өгсөн дулаан: $c \\cdot 2 \\cdot (80 - t)$. Хүйтэн усны авсан дулаан: $c \\cdot 4 \\cdot (t - 20)$. Усны $c$ хураагдана. $2(80 - t) = 4(t - 20) \\rightarrow 160 - 2t = 4t - 80 \\rightarrow 6t = 240 \\rightarrow t = 40°C$." },
+            { id: 23, section: "", q: "Сурагч туршилт хийж, биеийн температурын хугацаанаас хамаарсан графикийг байгуулав. Графикийн хэвтээ (температур тогтмол) хэсэг нь ямар физик процессыг илэрхийлэх вэ?", opts: { A: "Биеийн халаалт эсвэл хөрөлт", B: "Биеийн төлөвийн шилжилт (хайлах, буцлах, эсвэл талсжих)", C: "Биеийн хувийн дулаан багтаамжийн өсөлт", D: "Биеийн массын хорогдол" }, ans: "B",
+              explanation: "Бодис агрегат төлөвөө өөрчлөх үед (жишээ нь хайлах, буцлах, хөлдөх) өгөгдсөн/алдагдсан дулаан нь температурыг өөрчлөхөд биш, бөөмс хоорондын холбоосыг өөрчлөхөд зарцуулагддаг тул график хэвтээ шулуун болдог." },
+            { id: 24, section: "", q: "0°C температуртай 1 кг мөсийг 100°C хүртэл халааж бүрэн ууршуулахын тулд ямар шат дараалсан энерги хэрэгтэй вэ?", opts: { A: "Зөвхөн мөсийг хайлуулах энерги", B: "Мөсийг хайлуулах + хайлсан усыг 100°C хүртэл халаах энерги", C: "Мөсийг хайлуулах + усыг халаах + усыг ууршуулах энерги", D: "Усыг халаах + усыг ууршуулах энерги" }, ans: "C",
+              explanation: "Процесс 3 шаттай: 1) 0°C мөс бүрэн хайлж 0°C ус болно ($Q_1$). 2) 0°C ус халж 100°C ус болно ($Q_2$). 3) 100°C ус бүрэн буцалж 100°C уур болно ($Q_3$). Нийт $Q = Q_1 + Q_2 + Q_3$." },
+            { id: 25, section: "", q: "Гэрэл агаараас шил рүү (илүү нягт орчин руу) нэвтрэх үед хугарлын өнцөг нь тусгалын өнцгөөсөө хэрхэн ялгаатай байх вэ?", opts: { A: "Хугарлын өнцөг нь тусгалын өнцгөөс их байна.", B: "Хугарлын өнцөг нь тусгалын өнцгөөс бага байна.", C: "Хугарлын өнцөг нь тусгалын өнцөгтэй тэнцүү байна.", D: "Гэрэл огт хугарахгүй, бүрэн ойно." }, ans: "B",
+              explanation: "Оптик нягт багатай орчноос (агаар) нягт ихтэй орчин руу (шил) гэрэл нэвтрэхэд гэрлийн хурд багасаж, хугарсан цацраг нормаль шугам руугаа ойртдог. Иймд хугарлын өнцөг нь тусгалын өнцгөөсөө бага болдог." },
+            { id: 26, section: "", q: "Цилиндр саванд хийсэн хийг бүлүүрээр шахах үед хийн дотоод энерги болон температур хэрхэн өөрчлөгдөх вэ? (Дулаан солилцоо явагдахгүй гэж үзнэ)", opts: { A: "Дотоод энерги ихсэж, температур өснө.", B: "Дотоод энерги багасаж, температур буурна.", C: "Дотоод энерги тогтмол байж, температур өснө.", D: "Аль аль нь өөрчлөгдөхгүй." }, ans: "A",
+              explanation: "Хийг гаднаас шахах үед гадны хүчний хийсэн ажил хийн бөөмст шилжиж, дотоод энергийг нь нэмэгдүүлдэг. Дотоод энерги өсөхөд бөөмсийн хөдөлгөөний хурд ихсэж, температур өснө (Жишээ: дугуйны насос халах)." },
+            { id: 27, section: "", q: "Савтай усыг цахилгаан халаагуураар халаахад конвекцийн үзэгдэл хэрхэн явагдах вэ?", opts: { A: "Доод талын халсан ус нягт нь багасан дээшлээд, хүйтэн ус доошилно.", B: "Дээд талын халсан ус нягт нь ихсэн доошлоод, хүйтэн ус дээшилнэ.", C: "Усны бөөмс хоорондоо мөргөлдөж зөвхөн дулаан дамжуулалтаар хална.", D: "Цахилгаан соронзон долгионоор ус шууд хална." }, ans: "A",
+              explanation: "Шингэн халах үедээ тэлж, нягт нь багасан хөнгөрч дээшээ хөөрдөг, харин хүйтэн нягт ихтэй хэсэг нь доошилж байраа сольдог урсгалыг конвекц гэнэ." },
+            { id: 28, section: "", q: "Оптик микроскоп ба дурангийн ажиллах зарчмын гол ялгаа юу вэ?", opts: { A: "Микроскоп нь холын объектыг, дуран нь ойрын объектыг томруулна.", B: "Микроскоп нь маш ойрхон байгаа жижиг объектыг өсгөж харуулдаг бол, дуран нь маш хол байгаа объектыг ойртуулж (өнцгийн өсгөлтөөр) харуулдаг.", C: "Микроскоп зөвхөн толь ашигладаг, дуран линз ашигладаг.", D: "Хоёулаа яг ижил оптик системтэй, зөвхөн хэмжээгээрээ ялгаатай." }, ans: "B",
+              explanation: "Микроскоп нь тун ойрхон байгаа биеийн бодит хэмжээг олон дахин томруулж (шугаман өсгөлт) харуулдаг. Харин дуран нь маш хол байгаа том биеийг нүдэнд харагдах өнцгийг нь ихэсгэж ойртуулж (өнцгийн өсгөлт) харуулдаг зориулалттай." },
+            { id: 29, section: "", q: "100 г ($0.1$ кг) масстай спиртийг бүрэн шатаахад ялгарах дулаан нь 2 кг усыг хэдэн градусаар халаах вэ? (Спиртийн шаталтын хувийн дулаан $q = 2.7 \\times 10^7 Ж/кг$, усны хувийн дулаан багтаамж $c = 4200 Ж/кг\\cdot^\\circ C$, дулаан алдагдлыг 0 гэж үзнэ)", opts: { A: "$\\approx 32.1 ^\\circ C$", B: "$\\approx 321 ^\\circ C$ (Ус буцалж ууршина)", C: "$\\approx 64 ^\\circ C$", D: "$\\approx 16 ^\\circ C$" }, ans: "B",
+              explanation: "Спиртээс ялгарах дулаан: $Q = q \\cdot m = 2.7 \\cdot 10^7 \\cdot 0.1 = 2,700,000 Ж$. Энэ дулаанаар усыг халаавал: $\\Delta t = Q / (cm_у) = 2,700,000 / (4200 \\cdot 2) = 2,700,000 / 8400 \\approx 321.4°C$. Бодит байдалд ус 100°C хүрээд буцалж уурших тул 321°C хүртэл шингэнээрээ халахгүй." },
+            { id: 30, section: "", q: "Хэрэв савтай усанд хөвж буй мөс бүрэн хайлбал савтай усны түвшин хэрхэн өөрчлөгдөх вэ?", opts: { A: "Дээшилнэ.", B: "Доошилно.", C: "Өөрчлөгдөхгүй.", D: "Эхлээд дээшилж, дараа нь доошилно." }, ans: "C",
+              explanation: "Архимедийн хуулиар мөс нь өөрийн жинтэй тэнцүү жинтэй усыг түрж хөвдөг. Мөс хайлж ус болохдоо яг тэр түрсэн усны эзлэхүүнийг л эзлэх тул савтай усны түвшин огт өөрчлөгдөхгүй." }
+        ];
+
+        let userAnswers = {};
+        let timeRemaining = 3600; // 60 минут
+        let timerInterval;
+
+        function startQuiz() {
+            document.getElementById('start-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.remove('hidden');
+            renderQuestions();
+            startTimer();
+            window.scrollTo(0, 0);
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            let html = '';
+
+            questions.forEach((q, index) => {
+                if (q.section) {
+                    html += `<h3 class="text-xl font-bold text-blue-700 mt-10 mb-4 border-b-2 border-blue-200 pb-2">${q.section}</h3>`;
+                }
+
+                html += `
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 relative" id="question-card-${q.id}">
+                        <p class="font-bold text-lg mb-4 text-gray-800"><span class="text-blue-600 mr-1">${q.id}.</span> ${q.q}</p>
+                        <div class="space-y-3">
+                `;
+
+                for (const [key, value] of Object.entries(q.opts)) {
+                    html += `
+                        <label id="label-${q.id}-${key}" class="option-label option-hover flex items-start p-3 border rounded-lg cursor-pointer">
+                            <input type="radio" name="q${q.id}" value="${key}" onchange="selectOption(${q.id}, '${key}')" class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                            <span class="ml-3 text-gray-700 font-medium"><span class="font-bold mr-2 text-gray-500">${key}.</span> ${value}</span>
+                        </label>
+                    `;
+                }
+                
+                // Тайлбарын хэсэг (анх нуугдмал байна)
+                html += `
+                        </div>
+                        <div id="explanation-${q.id}" class="hidden mt-5 p-4 rounded-lg text-sm border">
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            triggerMathJax();
+        }
+
+        function selectOption(qId, selectedKey) {
+            // Хэрэв аль хэдийн хариулсан бол дахин сонгохыг хориглоно
+            if (userAnswers[qId]) return;
+
+            userAnswers[qId] = selectedKey;
+            const q = questions.find(x => x.id === qId);
+            const isCorrect = (selectedKey === q.ans);
+
+            // Бусад радио товчийг идэвхгүй болгох
+            const radios = document.querySelectorAll(`input[name="q${qId}"]`);
+            radios.forEach(r => r.disabled = true);
+
+            // Өнгө болон стайл солих
+            const options = ['A', 'B', 'C', 'D'];
+            options.forEach(key => {
+                const label = document.getElementById(`label-${qId}-${key}`);
+                label.classList.remove('option-hover', 'cursor-pointer');
+                
+                if (key === q.ans) {
+                    // Зөв хариултыг ямагт ногооноор тодруулна
+                    label.classList.add('correct-answer');
+                } else if (key === selectedKey && !isCorrect) {
+                    // Буруу сонгосон хариултыг улаанаар
+                    label.classList.add('wrong-answer');
+                } else {
+                    // Бусад сонгогдоогүй буруу хариултыг бүдгэрүүлэх
+                    label.classList.add('disabled-option');
+                }
+            });
+
+            // Тайлбарыг гаргаж ирэх
+            const expDiv = document.getElementById(`explanation-${q.id}`);
+            const resultIcon = isCorrect ? '✅ ЗӨВ' : '❌ БУРУУ';
+            expDiv.innerHTML = `<strong>${resultIcon}</strong> <br/> <span class="mt-1 block">${q.explanation}</span>`;
+            expDiv.classList.remove('hidden');
+            expDiv.classList.add('animate-fade-in');
+            
+            if (isCorrect) {
+                expDiv.classList.add('bg-green-50', 'border-green-300', 'text-green-800');
+            } else {
+                expDiv.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+            }
+
+            updateProgress();
+            triggerMathJax();
+        }
+
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const total = questions.length;
+            document.getElementById('progress-text').innerText = `${answeredCount}/${total}`;
+            const percentage = (answeredCount / total) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+            
+            // Хэрэв бүгдэд нь хариулж дуусвал автоматаар батлах хэсэг рүү гүйлгэж болно
+        }
+
+        function startTimer() {
+            const timerEl = document.getElementById('timer');
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                
+                const minutes = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+                const seconds = (timeRemaining % 60).toString().padStart(2, '0');
+                timerEl.innerText = `${minutes}:${seconds}`;
+
+                if (timeRemaining <= 300) { // Сүүлийн 5 минут улаанаар анивчина
+                    document.getElementById('timer-container').classList.replace('bg-red-100', 'bg-red-500');
+                    document.getElementById('timer-container').classList.replace('text-red-700', 'text-white');
+                    document.getElementById('timer-container').classList.add('animate-pulse');
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Цаг дууссан тул шалгалтыг автоматаар зогсоож дүгнэлээ.");
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function confirmSubmit() {
+            const unanswered = questions.length - Object.keys(userAnswers).length;
+            const warningEl = document.getElementById('unanswered-warning');
+            
+            if (unanswered > 0) {
+                document.getElementById('unanswered-count').innerText = unanswered;
+                warningEl.classList.remove('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+            
+            document.getElementById('submit-modal').classList.replace('hidden', 'flex');
+        }
+
+        function closeModal() {
+            document.getElementById('submit-modal').classList.replace('flex', 'hidden');
+        }
+
+        function submitQuiz() {
+            closeModal();
+            finishQuiz();
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            
+            // Дуусгах товчийг нуух
+            document.getElementById('submit-btn-container').classList.add('hidden');
+            
+            // Огт хариулаагүй асуултуудыг буруугаар тооцож улаанаар тэмдэглэн тайлбар гаргах
+            questions.forEach(q => {
+                if (!userAnswers[q.id]) {
+                    // Зөв хариуг ногоон болгох
+                    const correctLabel = document.getElementById(`label-${q.id}-${q.ans}`);
+                    correctLabel.classList.add('correct-answer');
+                    
+                    // Бусдыг нь бүдгэрүүлэх
+                    ['A','B','C','D'].forEach(key => {
+                        const label = document.getElementById(`label-${q.id}-${key}`);
+                        label.classList.remove('option-hover', 'cursor-pointer');
+                        const radio = document.querySelector(`input[name="q${q.id}"][value="${key}"]`);
+                        if(radio) radio.disabled = true;
+                        if(key !== q.ans) label.classList.add('disabled-option');
+                    });
+
+                    // Тайлбар харуулах (Орхисон гэсэн мэдээлэлтэй)
+                    const expDiv = document.getElementById(`explanation-${q.id}`);
+                    expDiv.innerHTML = `<strong>⚠️ ОРХИСОН</strong> (Зөв хариулт нь ${q.ans}) <br/> <span class="mt-1 block">${q.explanation}</span>`;
+                    expDiv.classList.remove('hidden');
+                    expDiv.classList.add('bg-orange-50', 'border-orange-300', 'text-orange-800', 'animate-fade-in');
+                }
+            });
+
+            calculateAndRenderResults();
+        }
+
+        function calculateAndRenderResults() {
+            let correctCount = 0;
+            const total = questions.length;
+
+            questions.forEach(q => {
+                if (userAnswers[q.id] === q.ans) {
+                    correctCount++;
+                }
+            });
+
+            const wrongCount = total - correctCount;
+            const percentage = Math.round((correctCount / total) * 100);
+
+            // Үнэлгээ тооцох
+            let grade = 'F';
+            if(percentage >= 90) grade = 'A';
+            else if(percentage >= 80) grade = 'B';
+            else if(percentage >= 70) grade = 'C';
+            else if(percentage >= 60) grade = 'D';
+
+            // Цонхнууд руу өгөгдөл шилжүүлэх
+            document.getElementById('score-text').innerText = correctCount;
+            document.getElementById('correct-count').innerText = correctCount;
+            document.getElementById('wrong-count').innerText = wrongCount;
+            document.getElementById('percentage-text').innerText = `${percentage}%`;
+            document.getElementById('grade-text').innerText = grade;
+            
+            // Хураангуйг ил гаргах, дээш гүйлгэх
+            document.getElementById('result-summary').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Дугуй графикийн хувь (SVG dasharray) хөдөлгөөн
+            setTimeout(() => {
+                document.getElementById('score-circle').setAttribute('stroke-dasharray', `${percentage}, 100`);
+            }, 100);
+        }
+
+        // Динамикаар үүсгэсэн HTML-д байгаа томьёог MathJax-д хөрвүүлэх комманд өгөх
+        function triggerMathJax() {
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise().catch((err) => console.log('MathJax error: ', err));
+            }
+        }
+    </script>
+</body>
+</html>
